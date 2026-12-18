@@ -1,0 +1,34 @@
+# --- Datos generados al ejecutar la aplicación (nunca subir) ---
+usuarios/
+claves/
+pki/
+contraseñas.json
+
+# --- Secretos y claves ---
+*.pem
+*.key
+.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Tests y cobertura ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- IDE y sistema operativo ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+
+

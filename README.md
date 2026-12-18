@@ -21,11 +21,11 @@ Cada usuario se representa como una carpeta dentro de `usuarios/` (con subcarpet
 
 - **Cifrado híbrido:** se genera una clave simétrica nueva por cada documento. Esa clave se cifra con la clave pública RSA del receptor y se guarda, junto con los datos necesarios para descifrar, en un JSON (`claves_cifrado` / `claves_firmado`).
 - **Firma digital:** RSA con PKCS#1 v1.5 y SHA-256, calculada sobre el hash del **archivo cifrado**. Así la firma se verifica *antes* de descifrar: es más barato y evita descifrar datos que han podido ser alterados. Garantiza autenticación, integridad y no repudio.
-- **Gestión de claves:** las claves privadas de usuario se guardan en PEM cifradas con AES-256 usando su contraseña. Las contraseñas no se almacenan: solo se guarda el *salt* y el hash de la contraseña concatenada con él.
+- **Gestión de claves:** las claves privadas de usuario se guardan en PEM cifradas con on scrypt + AES-256-CBC usando su contraseña. Las contraseñas no se almacenan: solo se guarda el *salt* y el hash de la contraseña concatenada con él.
 - **PKI de tres niveles:** AC1 (raíz, autofirmada, RSA 4096) → AC2 (subordinada, RSA 4096) → certificados de usuario (RSA 2048). Se usan extensiones `BasicConstraints` y `KeyUsage`. Antes de firmar y antes de verificar una firma se valida **toda la cadena** de certificación hasta la raíz.
 - **Por qué una AC subordinada:** si AC2 se viera comprometida se podría revocar y sustituir sin tocar la raíz, y permite añadir más ACs subordinadas en el futuro.
 
-Implementado con la librería [`cryptography`](https://cryptography.io).
+Implementado con [`cryptography`](https://cryptography.io) (PKI y certificados X.509) y [`pycryptodome`](https://www.pycryptodome.org) (RSA, AES y firma).
 
 ### Estructura
 
@@ -47,8 +47,7 @@ Las carpetas `usuarios/`, `claves/` y `pki/` se generan al ejecutar la aplicaci�
 ### Instalación y uso
 
 ```bash
-git clone https://github.com/<tu-usuario>/secure-health-file-exchange.git
-cd secure-health-file-exchange
+# Clonar el repositorio
 pip install -r requirements.txt
 python main.py
 ```
@@ -86,11 +85,11 @@ Each user is represented by a folder under `usuarios/` (with `archivos` and `cla
 
 - **Hybrid encryption:** a fresh symmetric key is generated for every document. That key is encrypted with the recipient's RSA public key and stored, together with everything needed to decrypt, in a JSON file (`claves_cifrado` / `claves_firmado`).
 - **Digital signature:** RSA with PKCS#1 v1.5 and SHA-256, computed over the hash of the **encrypted file**. The signature is therefore verified *before* decrypting, which is cheaper and avoids decrypting data that may have been tampered with. It provides authentication, integrity and non-repudiation.
-- **Key management:** user private keys are stored as PEM files encrypted with AES-256 using the user's password. Passwords are never stored: only the salt and the hash of the password concatenated with it.
+- **Key management:** user private keys are stored as PEM files encrypted with scrypt + AES-256-CBC using the user's password. Passwords are never stored: only the salt and the hash of the password concatenated with it.
 - **Three-level PKI:** AC1 (root, self-signed, RSA 4096) → AC2 (subordinate, RSA 4096) → user certificates (RSA 2048). `BasicConstraints` and `KeyUsage` extensions are used. Before signing, and before verifying a signature, the **whole certification chain** is validated up to the root.
 - **Why a subordinate CA:** if AC2 were compromised it could be revoked and replaced without touching the root, and more subordinate CAs can be added later.
 
-Built with the [`cryptography`](https://cryptography.io) library.
+Built with [`cryptography`](https://cryptography.io) (PKI and X.509 certificates) and [`pycryptodome`](https://www.pycryptodome.org) (RSA, AES and signatures).
 
 ### Structure
 
@@ -112,8 +111,7 @@ The `usuarios/`, `claves/` and `pki/` folders are generated at runtime and are *
 ### Installation and usage
 
 ```bash
-git clone https://github.com/<your-username>/secure-health-file-exchange.git
-cd secure-health-file-exchange
+# Clone the repository
 pip install -r requirements.txt
 python main.py
 ```
